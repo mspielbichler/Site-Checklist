@@ -218,6 +218,47 @@ body.hide-done .item.done { display:none; }
 .photo-actions input[type=file] { display:none; }
 .busy { font-size:13px; color:var(--fg-muted); }
 
+/* Project switcher */
+.projbtn { display:flex; flex-direction:column; align-items:flex-start; gap:1px; background:none; border:0; padding:4px 6px; margin-left:-6px; border-radius:8px; color:inherit; min-width:0; text-align:left; }
+.projbtn:hover { background:var(--bg-raised); }
+.projbtn:focus-visible { outline:none; box-shadow:var(--ring-focus); }
+.projlbl { font:500 11px/1.2 var(--font-body); color:var(--fg-muted); letter-spacing:.02em; }
+.projname { display:flex; align-items:center; gap:4px; font:500 15px/1.2 var(--font-display); color:var(--fg-strong); min-width:0; }
+.projname { max-width:100%; }
+.projname #projName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.projname svg { width:16px; height:16px; color:var(--fg-muted); flex:none; }
+.brand { flex:1 1 auto; min-width:0; }
+.brand svg, .brand .divider { flex:none; }
+.projbtn { flex:0 1 auto; max-width:100%; overflow:hidden; }
+.pct { flex:none; }
+html, body { overflow-x:clip; }
+
+.sheet { position:fixed; inset:0; z-index:40; background:rgba(16,24,40,.6); display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition: opacity var(--dur-base) var(--ease-standard); }
+.sheet.open { opacity:1; pointer-events:auto; }
+.sheet-panel { width:100%; max-width:640px; max-height:85vh; overflow-y:auto; background:var(--bg-base); border:1px solid var(--border-subtle);
+  border-radius:16px 16px 0 0; box-shadow:var(--elev-3); padding:8px 16px calc(16px + var(--safe-b));
+  transform: translateY(24px); transition: transform var(--dur-base) var(--ease-standard); display:flex; flex-direction:column; gap:12px; }
+.sheet.open .sheet-panel { transform:none; }
+.sheet-grab { width:36px; height:4px; border-radius:9999px; background:var(--border-strong); margin:4px auto 0; }
+.sheet-head { display:flex; align-items:center; justify-content:space-between; }
+.sheet-head h2 { margin:0; font:500 20px/1.3 var(--font-display); color:var(--fg-strong); }
+.projlist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.projlist li { display:flex; align-items:center; gap:8px; background:var(--bg-raised); border:1px solid var(--border-subtle); border-radius:10px; padding:4px 4px 4px 0; }
+[data-theme="light"] .projlist li { border-color:var(--border-default); }
+.projlist li.is-current { box-shadow: inset 3px 0 0 var(--accent-magenta); }
+.projlist .open { flex:1; min-width:0; background:none; border:0; color:inherit; text-align:left; padding:10px 0 10px 14px; display:flex; flex-direction:column; gap:4px; }
+.projlist .pname { font:500 15px/1.3 var(--font-body); color:var(--fg-strong); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.projlist .pmeta { font:400 13px var(--font-body); color:var(--fg-muted); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.projlist .pmeta .cur { color:var(--accent-magenta); font-weight:500; }
+[data-theme="light"] .projlist .pmeta .cur { color:#D62FC4; }
+.projlist .mini { display:inline-block; width:48px; height:4px; border-radius:9999px; background:var(--bg-elevated); overflow:hidden; vertical-align:middle; }
+.projlist .mini span { display:block; height:100%; background:var(--done); }
+.projlist .pdel { width:40px; height:40px; border-radius:8px; border:0; background:none; color:var(--fg-muted); display:grid; place-items:center; flex:none; }
+.projlist .pdel:hover { color:var(--status-danger); background:var(--btn-bg); }
+.projlist .pdel svg { width:18px; height:18px; }
+.sheet-note { margin:0; font-size:12px; color:var(--fg-subtle); text-align:center; }
+
 /* Bottom action bar */
 .actionbar { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--bg-overlay);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top:1px solid var(--border-subtle);
@@ -264,7 +305,10 @@ footer { text-align:center; color:var(--fg-subtle); font-size:12px; padding:8px 
     <div class="brand">
       <svg viewBox="32 18 166 30" role="img" aria-label="disguise"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M73.7711 37.6695C73.8694 38.9513 74.3939 39.9806 75.3413 40.7576C76.2887 41.5345 77.5541 41.9213 79.1309 41.9213C80.4357 41.9213 81.5011 41.6427 82.3272 41.0887C83.1533 40.5346 83.5663 39.7643 83.5663 38.7775C83.5663 38.0891 83.3369 37.5384 82.8812 37.1319C82.4255 36.7254 81.7863 36.4041 80.9602 36.1714C80.1341 35.9386 78.8589 35.6468 77.1345 35.3026C75.4331 34.9814 74.0038 34.5683 72.8466 34.0635C71.6894 33.5586 70.7453 32.8079 70.0176 31.8081C69.2898 30.8115 68.9259 29.4871 68.9259 27.8349C68.9259 26.3335 69.339 24.9894 70.1651 23.806C70.9912 22.6226 72.1353 21.6948 73.6039 21.0162C75.0693 20.3377 76.728 20 78.5769 20C80.4258 20 82.1797 20.3508 83.6975 21.0523C85.212 21.7538 86.4085 22.7209 87.2838 23.9535C88.1591 25.1861 88.6082 26.5793 88.6344 28.1299H83.2025C83.0779 27.0219 82.6124 26.127 81.7961 25.4516C80.9831 24.7731 79.9112 24.4354 78.5802 24.4354C77.3476 24.4354 76.3609 24.6944 75.6233 25.2123C74.8824 25.7303 74.5152 26.4679 74.5152 27.4317C74.5152 28.1234 74.7382 28.6577 75.1807 29.038C75.6233 29.4215 76.2527 29.7297 77.0657 29.9624C77.8787 30.1985 79.1342 30.4738 80.8356 30.7951C82.5599 31.1164 84.0155 31.5163 85.1989 31.9949C86.3823 32.4735 87.3363 33.2013 88.064 34.1749C88.7885 35.1486 89.1557 36.4467 89.1557 38.076C89.1557 39.7053 88.723 41.0657 87.8608 42.3081C86.9986 43.5539 85.7955 44.534 84.258 45.2454C82.7173 45.9601 80.9864 46.3174 79.0654 46.3174C76.9968 46.3174 75.1545 45.9404 73.5383 45.1897C71.9255 44.439 70.6601 43.3965 69.7487 42.0656C68.8374 40.7346 68.3686 39.243 68.3457 37.5941L73.7809 37.6695H73.7711ZM42.9823 20.2229H34V46.0945H42.9823C45.572 46.0945 47.8569 45.547 49.8403 44.4488C51.8236 43.3539 53.3512 41.8263 54.4232 39.8659C55.4952 37.9088 56.0295 35.6698 56.0295 33.1587C56.0295 30.6476 55.4952 28.4119 54.4232 26.4515C53.3512 24.4944 51.8236 22.9668 49.8403 21.8686C47.8537 20.7704 45.5688 20.2229 42.9823 20.2229ZM48.4339 39.2004C47.139 40.7182 45.3229 41.4755 42.9823 41.4755V41.4722H39.5434V24.8386H42.9823C45.3229 24.8386 47.139 25.5959 48.4339 27.1104C49.7288 28.6282 50.3746 30.641 50.3746 33.1554C50.3746 35.6698 49.7288 37.6859 48.4339 39.2004ZM64.9725 20.2229H59.429V46.0977H64.9725V20.2229ZM97.4463 21.626C95.5088 22.7111 94.0271 24.2453 92.9912 26.2286L92.9945 26.2351C91.9586 28.2184 91.4406 30.5558 91.4406 33.1652C91.4406 35.7747 91.952 38.0793 92.9748 40.0757C93.9976 42.0688 95.4367 43.6096 97.2987 44.6947C99.1608 45.7798 101.311 46.3207 103.75 46.3207C105.448 46.3207 106.94 46.0027 108.222 45.3602C109.503 44.7209 110.526 43.8948 111.29 42.8851L111.88 46.101H115.726V31.7228H104.157V36.1222H110.589V36.4533C110.339 38.1514 109.602 39.4397 108.369 40.315C107.137 41.1903 105.72 41.6263 104.117 41.6263C101.924 41.6263 100.203 40.8526 98.9608 39.2988C97.7184 37.7449 97.0955 35.6993 97.0955 33.162C97.0955 31.5098 97.3774 30.0444 97.9445 28.7626C98.5117 27.4841 99.3247 26.4843 100.384 25.7696C101.442 25.055 102.688 24.6977 104.117 24.6977C105.671 24.6977 106.966 25.1238 107.999 25.9729C109.031 26.8219 109.723 27.9759 110.067 29.4281H115.539C115.319 27.5792 114.706 25.9401 113.709 24.5108C112.71 23.0815 111.398 21.9735 109.772 21.1834C108.146 20.3934 106.311 20 104.265 20C101.652 20 99.3804 20.5409 97.4463 21.626ZM125.521 20.2229V35.2305C125.521 37.3253 125.927 38.9021 126.74 39.961C127.553 41.0198 128.835 41.5509 130.586 41.5509C132.336 41.5509 133.621 41.0198 134.447 39.961C135.273 38.9021 135.686 37.3253 135.686 35.2305V20.2229H141.23V34.9355C141.23 38.6333 140.325 41.4525 138.512 43.3998C136.703 45.347 134.057 46.3207 130.582 46.3207C127.107 46.3207 124.472 45.347 122.672 43.3998C120.872 41.4525 119.974 38.6333 119.974 34.9355V20.2229H125.517H125.521ZM151.022 20.2229H145.478V46.0977H151.022V20.2229ZM159.821 37.6695C159.919 38.9513 160.443 39.9806 161.391 40.7576C162.338 41.5345 163.604 41.9213 165.18 41.9213C166.485 41.9213 167.551 41.6427 168.377 41.0887C169.203 40.5346 169.616 39.7643 169.616 38.7775C169.616 38.0891 169.386 37.5384 168.931 37.1319C168.475 36.7254 167.832 36.4041 167.01 36.1714C166.184 35.9386 164.908 35.6468 163.184 35.3026C161.483 34.9814 160.053 34.5683 158.896 34.0635C157.739 33.5586 156.795 32.8079 156.067 31.8081C155.339 30.8115 154.975 29.4871 154.975 27.8349C154.975 26.3335 155.388 24.9894 156.215 23.806C157.041 22.6226 158.185 21.6948 159.653 21.0162C161.119 20.3377 162.777 20 164.626 20C166.475 20 168.229 20.3508 169.747 21.0523C171.261 21.7538 172.458 22.7209 173.333 23.9535C174.209 25.1861 174.658 26.5793 174.684 28.1299H169.252C169.127 27.0219 168.662 26.127 167.846 25.4516C167.033 24.7731 165.961 24.4354 164.63 24.4354C163.397 24.4354 162.414 24.6944 161.673 25.2123C160.935 25.7303 160.565 26.4679 160.565 27.4317C160.565 28.1234 160.788 28.6577 161.23 29.038C161.673 29.4215 162.302 29.7297 163.115 29.9624C163.928 30.1985 165.184 30.4738 166.885 30.7951C168.609 31.1164 170.065 31.5163 171.245 31.9949C172.429 32.4768 173.382 33.2013 174.11 34.1749C174.838 35.1486 175.202 36.4467 175.202 38.076C175.202 39.7053 174.769 41.0657 173.907 42.3081C173.045 43.5539 171.842 44.534 170.304 45.2454C168.763 45.9601 167.033 46.3174 165.112 46.3174C163.043 46.3174 161.201 45.9404 159.585 45.1897C157.972 44.439 156.706 43.3965 155.795 42.0656C154.884 40.7346 154.415 39.243 154.392 37.5941L159.821 37.6695ZM196.425 20.2229H178.523V46.0977H196.425V41.3312H184.066V35.342H193.678V30.7951H184.066V24.9927H196.425V20.2229Z"/></svg>
       <span class="divider"></span>
-      <h1>Site Visit</h1>
+      <button class="projbtn" id="projBtn" aria-label="Switch project">
+        <span class="projlbl">Site visit</span>
+        <span class="projname"><span id="projName">Untitled visit</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
     </div>
     <span class="pct" id="pct">0 / 0</span>
     <button class="iconbtn" id="themeBtn" title="Switch light / dark" aria-label="Switch light or dark theme">
@@ -308,7 +352,7 @@ footer { text-align:center; color:var(--fg-subtle); font-size:12px; padding:8px 
       Report
     </button>
     <button class="btn btn--secondary" id="copyBtn" title="Copy notes as text">Copy text</button>
-    <button class="btn btn--secondary" id="resetBtn" title="Clear everything for a new visit">New</button>
+    <button class="btn btn--secondary" id="projectsBtn" title="Switch or start projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
   </div>
 </div>
 
@@ -316,6 +360,18 @@ footer { text-align:center; color:var(--fg-subtle); font-size:12px; padding:8px 
   <button class="close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   <img id="lbImg" alt="">
   <div class="lcap" id="lbCap"></div>
+</div>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Projects</h2>
+      <button class="iconbtn" id="sheetClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <button class="btn btn--primary" id="newProj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New site visit</button>
+    <ul class="projlist" id="projList"></ul>
+    <p class="sheet-note">Projects are saved on this phone only. Share each report before deleting a project.</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -472,14 +528,33 @@ const CHECKLIST = [
    APP LOGIC  ·  no need to edit below this line
    ========================================================================== */
 
-const STORE_KEY = "dg-sitevisit-checklist-v" + CHECKLIST_VERSION;
-const store = {
-  load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } },
-  save(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {} },
-  clear() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} },
-};
-let state = Object.assign({ details: {}, items: {}, captions: {}, general: "", hints: true, hideDone: false }, store.load());
+// All projects live in one record: { current, prefs, projects: { id: { created, updated, data } } }
+const BOOK_KEY = "dg-sitevisit-projects-v" + CHECKLIST_VERSION;
+const LEGACY_KEY = "dg-sitevisit-checklist-v" + CHECKLIST_VERSION; // single-visit data from the earlier version
+const blankData = () => ({ details: {}, items: {}, captions: {}, general: "" });
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function loadBook() {
+  let b = null;
+  try { b = JSON.parse(localStorage.getItem(BOOK_KEY)); } catch (e) {}
+  if (b && b.projects && Object.keys(b.projects).length) return b;
+  let legacy = null;
+  try { legacy = JSON.parse(localStorage.getItem(LEGACY_KEY)); } catch (e) {}
+  const id = newId(), now = Date.now();
+  const data = Object.assign(blankData(), legacy || {});
+  const prefs = { hints: data.hints ?? true, hideDone: data.hideDone ?? false };
+  delete data.hints; delete data.hideDone;
+  return { current: id, prefs, migratedFrom: legacy ? id : null, projects: { [id]: { created: now, updated: now, data } } };
+}
+let book = loadBook();
+if (!book.projects[book.current]) book.current = Object.keys(book.projects)[0];
+const prefs = book.prefs || (book.prefs = { hints: true, hideDone: false });
+let state = book.projects[book.current].data;
 state.captions = state.captions || {};
+function save(touch = true) {
+  if (touch) book.projects[book.current].updated = Date.now();
+  try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch (e) { toast("Storage full. Delete old projects to free space"); }
+}
+save(false);
 
 /* ---- Photo storage (IndexedDB) ---- */
 const PHOTO_MAX = 1600, PHOTO_QUALITY = 0.82;
@@ -514,7 +589,8 @@ const db = {
 let photos = []; // [{id, item, blob, caption, ts}]
 const urls = new Map();
 const urlFor = p => { if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.blob)); return urls.get(p.id); };
-const photosFor = item => photos.filter(p => p.item === item).sort((a, b) => a.ts - b.ts);
+const curPhotos = () => photos.filter(p => p.proj === book.current);
+const photosFor = item => curPhotos().filter(p => p.item === item).sort((a, b) => a.ts - b.ts);
 
 async function resize(file) {
   // An <img> decode applies the photo's EXIF rotation in Safari and Chrome, so portrait shots stay upright.
@@ -549,7 +625,7 @@ function allItems() {
 }
 function photoNumber(item, p) {
   const [si] = item.split("-"); // numbering: section.position across the section
-  const secPhotos = photos.filter(x => x.item.split("-")[0] === si).sort(sortPhotos);
+  const secPhotos = curPhotos().filter(x => x.item.split("-")[0] === si).sort(sortPhotos);
   return `${+si + 1}.${secPhotos.indexOf(p) + 1}`;
 }
 function sortPhotos(a, b) {
@@ -599,9 +675,9 @@ function render() {
     </section>`).join("");
 
   $("#generalNotes").value = state.general || "";
-  $("#optHints").checked = state.hints; $("#optHide").checked = state.hideDone;
-  document.body.classList.toggle("no-hints", !state.hints);
-  document.body.classList.toggle("hide-done", state.hideDone);
+  $("#optHints").checked = prefs.hints; $("#optHide").checked = prefs.hideDone;
+  document.body.classList.toggle("no-hints", !prefs.hints);
+  document.body.classList.toggle("hide-done", prefs.hideDone);
   document.querySelectorAll(".item textarea").forEach(autoGrow);
   renderTabs(); updateProgress();
   allItems().filter(x => x.it.photo).forEach(x => renderPhotos(x.id));
@@ -648,19 +724,19 @@ function markDone(item, on = true) {
   if (on && (prev.done || prev.manualUntick)) return;
   state.items[id] = Object.assign({}, prev, { done: on });
   item.classList.toggle("done", on); $("input[type=checkbox]", item).checked = on;
-  store.save(state); updateProgress();
+  save(); updateProgress();
 }
 
 /* ---- Events ---- */
 document.addEventListener("change", async e => {
   const t = e.target, item = t.closest(".item");
-  if (t.id === "optHints") { state.hints = t.checked; document.body.classList.toggle("no-hints", !t.checked); store.save(state); return; }
-  if (t.id === "optHide") { state.hideDone = t.checked; document.body.classList.toggle("hide-done", t.checked); store.save(state); return; }
+  if (t.id === "optHints") { prefs.hints = t.checked; document.body.classList.toggle("no-hints", !t.checked); save(); return; }
+  if (t.id === "optHide") { prefs.hideDone = t.checked; document.body.classList.toggle("hide-done", t.checked); save(); return; }
   if (!item) return;
   if (t.type === "checkbox") {
     const id = item.dataset.id;
     state.items[id] = Object.assign({}, state.items[id], { done: t.checked, manualUntick: !t.checked });
-    item.classList.toggle("done", t.checked); store.save(state); updateProgress();
+    item.classList.toggle("done", t.checked); save(); updateProgress();
   }
   if (t.matches("input[data-photo]") && t.files.length) {
     const files = [...t.files]; t.value = "";
@@ -669,7 +745,7 @@ document.addEventListener("change", async e => {
     try {
       for (const f of files) {
         const blob = await resize(f);
-        const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), item: id, blob, caption: "", ts: Date.now() + (seq++) / 1000 };
+        const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), proj: book.current, item: id, blob, caption: "", ts: Date.now() + (seq++) / 1000 };
         await db.put(rec); photos.push(rec);
       }
       renderPhotos(id); renumberAll(); markDone(item);
@@ -682,17 +758,17 @@ document.addEventListener("change", async e => {
 
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.dataset.field) { state.details[t.dataset.field] = t.value; store.save(state); return; }
-  if (t.id === "generalNotes") { state.general = t.value; store.save(state); return; }
+  if (t.dataset.field) { state.details[t.dataset.field] = t.value; save(); updateProjName(); return; }
+  if (t.id === "generalNotes") { state.general = t.value; save(); return; }
   if (t.classList.contains("cap")) {
     const p = photos.find(q => q.id === t.closest(".ph").dataset.pid); if (!p) return;
-    p.caption = t.value; state.captions[p.id] = t.value; store.save(state); autoGrow(t); return;
+    p.caption = t.value; state.captions[p.id] = t.value; save(); autoGrow(t); return;
   }
   const item = t.closest(".item");
   if (item && t.tagName === "TEXTAREA") {
     const id = item.dataset.id;
     state.items[id] = Object.assign({}, state.items[id], { note: t.value });
-    autoGrow(t); store.save(state);
+    autoGrow(t); save();
     if (t.value.trim()) markDone(item);
   }
 });
@@ -703,7 +779,7 @@ document.addEventListener("click", async e => {
   if (del) {
     const fig = del.closest(".ph"), p = photos.find(q => q.id === fig.dataset.pid);
     if (!p || !confirm("Delete this photo?")) return;
-    await db.del(p.id); photos = photos.filter(q => q !== p); delete state.captions[p.id]; store.save(state);
+    await db.del(p.id); photos = photos.filter(q => q !== p); delete state.captions[p.id]; save();
     if (urls.has(p.id)) { URL.revokeObjectURL(urls.get(p.id)); urls.delete(p.id); }
     renderPhotos(p.item); renumberAll(); return;
   }
@@ -747,7 +823,8 @@ const toDataURL = blob => new Promise(res => { const r = new FileReader(); r.onl
 
 async function buildReport() {
   const imgs = {};
-  for (const p of photos) imgs[p.id] = await toDataURL(p.blob);
+  const ps0 = curPhotos();
+  for (const p of ps0) imgs[p.id] = await toDataURL(p.blob);
   const fields = CALL_FIELDS.filter(f => state.details[f]).map(f => `<div><dt>${esc(f)}</dt><dd>${esc(state.details[f])}</dd></div>`).join("");
   const secs = CHECKLIST.map((sec, si) => {
     const rows = sec.groups.map((g, gi) => g.items.map((it, ii) => {
@@ -787,7 +864,7 @@ footer{margin-top:32px;font-size:12px;color:#98A2B3}
 <header>${wp}<h1>Site visit report</h1></header>
 <dl>${fields}</dl>${secs}
 ${state.general ? `<h2>General notes &amp; actions</h2><div class="general">${esc(state.general)}</div>` : ""}
-<footer>${photos.length} photo${photos.length === 1 ? "" : "s"} · generated ${new Date().toLocaleString("en-GB")}</footer>
+<footer>${ps0.length} photo${ps0.length === 1 ? "" : "s"} · generated ${new Date().toLocaleString("en-GB")}</footer>
 </div></body></html>`;
 }
 
@@ -816,14 +893,73 @@ $("#copyBtn").onclick = async () => {
     ta.remove();
   }
 };
-$("#resetBtn").onclick = async () => {
-  if (!confirm("Start a new visit? This deletes all notes, ticks and photos on this device. Share the report first if you need it.")) return;
-  const keep = { hints: state.hints, hideDone: state.hideDone };
-  store.clear(); state = Object.assign({ details: {}, items: {}, captions: {}, general: "" }, keep); store.save(state);
-  try { await db.clear(); } catch (e) {}
-  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); photos = [];
-  render(); window.scrollTo(0, 0); toast("Ready for a new visit");
+/* ---- Projects ---- */
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+function projTitle(d) {
+  const a = (d.details || {})[CALL_FIELDS[0]], b = (d.details || {})[CALL_FIELDS[1]];
+  return [a, b].filter(Boolean).join(" · ") || "Untitled visit";
+}
+function projStats(id) {
+  const d = book.projects[id].data, ids = allItems().map(x => x.id);
+  const done = ids.filter(i => d.items?.[i]?.done).length;
+  return { done, total: ids.length, photos: photos.filter(p => p.proj === id).length };
+}
+function updateProjName() { $("#projName").textContent = projTitle(state); }
+function fmtDate(d) {
+  if (!d) return "";
+  const dt = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + "T12:00" : d);
+  return isNaN(dt) ? d : dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+function renderProjects() {
+  const ids = Object.keys(book.projects).sort((a, b) => book.projects[b].updated - book.projects[a].updated);
+  $("#projList").innerHTML = ids.map(id => {
+    const pr = book.projects[id], st = projStats(id), cur = id === book.current;
+    const date = pr.data.details?.[CALL_FIELDS[2]] ? fmtDate(pr.data.details[CALL_FIELDS[2]]) : "Created " + fmtDate(pr.created);
+    return `<li class="${cur ? "is-current" : ""}" data-pid="${id}">
+      <button class="open"><span class="pname">${esc(projTitle(pr.data))}</span>
+        <span class="pmeta">${cur ? '<span class="cur">Open</span>' : ""}<span>${esc(date)}</span>
+        <span><span class="mini"><span style="width:${st.total ? st.done / st.total * 100 : 0}%"></span></span> ${st.done}/${st.total}</span>
+        <span>${st.photos} photo${st.photos === 1 ? "" : "s"}</span></span></button>
+      <button class="pdel" aria-label="Delete project">${ICON_TRASH}</button></li>`;
+  }).join("");
+}
+function openSheet() { renderProjects(); $("#sheet").classList.add("open"); $("#sheet").setAttribute("aria-hidden", "false"); }
+function closeSheet() { $("#sheet").classList.remove("open"); $("#sheet").setAttribute("aria-hidden", "true"); }
+function switchProject(id) {
+  if (!book.projects[id]) return;
+  book.current = id; state = book.projects[id].data; state.captions = state.captions || {};
+  save(false);
+  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  render(); updateProjName(); window.scrollTo(0, 0); markActive();
+}
+$("#projBtn").onclick = openSheet;
+$("#projectsBtn").onclick = openSheet;
+$("#sheetClose").onclick = closeSheet;
+$("#sheet").addEventListener("click", async e => {
+  if (e.target.id === "sheet") return closeSheet();
+  const li = e.target.closest("li[data-pid]"); if (!li) return;
+  const id = li.dataset.pid;
+  if (e.target.closest(".pdel")) {
+    const name = projTitle(book.projects[id].data);
+    if (!confirm(`Delete "${name}"? Its notes and photos will be removed from this phone. Share the report first if you need it.`)) return;
+    const gone = photos.filter(p => p.proj === id);
+    for (const p of gone) { try { await db.del(p.id); } catch (err) {} }
+    photos = photos.filter(p => p.proj !== id);
+    delete book.projects[id];
+    if (!Object.keys(book.projects).length) { const nid = newId(); book.projects[nid] = { created: Date.now(), updated: Date.now(), data: blankData() }; book.current = nid; }
+    if (id === book.current || !book.projects[book.current]) book.current = Object.keys(book.projects).sort((a, b) => book.projects[b].updated - book.projects[a].updated)[0];
+    switchProject(book.current); renderProjects(); toast("Project deleted");
+    return;
+  }
+  closeSheet(); if (id !== book.current) { switchProject(id); toast("Switched to " + projTitle(book.projects[id].data)); }
+});
+$("#newProj").onclick = () => {
+  const id = newId(); book.projects[id] = { created: Date.now(), updated: Date.now(), data: blankData() };
+  closeSheet(); switchProject(id); toast("New site visit started");
+  setTimeout(() => $("#d0")?.focus(), 250);
 };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
 $("#themeBtn").onclick = () => {
   const light = document.documentElement.getAttribute("data-theme") !== "light";
   if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
@@ -846,9 +982,12 @@ window.addEventListener("scroll", markActive, { passive: true });
 
 /* ---- Start ---- */
 (async () => {
-  render(); markActive();
+  render(); updateProjName(); markActive();
   try {
-    photos = (await db.all()).map(p => Object.assign(p, { caption: state.captions[p.id] ?? p.caption ?? "" }));
+    photos = await db.all();
+    const home = book.migratedFrom && book.projects[book.migratedFrom] ? book.migratedFrom : book.current;
+    for (const p of photos) if (!p.proj) { p.proj = home; try { await db.put(p); } catch (e) {} }
+    photos.forEach(p => { const caps = book.projects[p.proj]?.data.captions || {}; p.caption = caps[p.id] ?? p.caption ?? ""; });
     allItems().filter(x => x.it.photo).forEach(x => renderPhotos(x.id));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) { console.warn("Photo storage unavailable", e); }
